@@ -1,0 +1,75 @@
+WAG Research beta integration — offline validation
+
+Engine regression tests (existing claim-ledger baseline + optional telemetry):
+Ran 160 tests in 3.010s
+
+OK
+
+
+FastAPI adapter tests:
+test_block_cross_origin (test_web_api.API.test_block_cross_origin) ... ok
+test_clarification (test_web_api.API.test_clarification) ... ok
+test_dangerous_source_links_excluded (test_web_api.API.test_dangerous_source_links_excluded) ... ok
+test_exception_does_not_leak_secret (test_web_api.API.test_exception_does_not_leak_secret) ... Research adapter failed: RuntimeError
+ok
+test_gate_busy (test_web_api.API.test_gate_busy) ... ok
+test_health_liveness (test_web_api.API.test_health_liveness) ... ok
+test_partial_remains_partial (test_web_api.API.test_partial_remains_partial) ... ok
+test_reject_invalid_request (test_web_api.API.test_reject_invalid_request) ... ok
+test_success_stream_and_actual_stage (test_web_api.API.test_success_stream_and_actual_stage) ... ok
+test_unreviewed_draft_never_exposed (test_web_api.API.test_unreviewed_draft_never_exposed) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.085s
+
+OK
+
+SSE JavaScript tests:
+
+> wag-research-beta@1.0.0-beta.1 test
+> node --test sse.test.mjs
+
+TAP version 13
+# Subtest: split frames and heartbeat
+ok 1 - split frames and heartbeat
+  ---
+  duration_ms: 2.779796
+  type: 'test'
+  ...
+# Subtest: truncated frame fails
+ok 2 - truncated frame fails
+  ---
+  duration_ms: 0.373846
+  type: 'test'
+  ...
+# Subtest: URL scheme and credential guards
+ok 3 - URL scheme and credential guards
+  ---
+  duration_ms: 2.549667
+  type: 'test'
+  ...
+# Subtest: UTF8 split across byte chunks
+ok 4 - UTF8 split across byte chunks
+  ---
+  duration_ms: 52.61749
+  type: 'test'
+  ...
+# Subtest: HTTP error detail
+ok 5 - HTTP error detail
+  ---
+  duration_ms: 3.546618
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 297.856925
+
+Python compile, non-JSX JavaScript syntax, package JSON and telemetry-only diff checks passed.
+Next.js dependency install/build/browser render: NOT RUN (npm registry DNS resolution failed).
+Live provider calls: NOT RUN.
