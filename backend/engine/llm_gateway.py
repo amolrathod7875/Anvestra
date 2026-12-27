@@ -8,7 +8,7 @@ import json
 import os
 import urllib.error
 import urllib.request
-from token_budget import packed
+from backend.engine.token_budget import packed
 
 COHERE_URL = 'https://api.cohere.com/v2/chat'
 

@@ -4,8 +4,8 @@ import sys
 import types
 import unittest
 from unittest.mock import AsyncMock, patch
-from fusion import url_key, fuse_results, select_with_coverage
-from planner import plan_initial_queries
+from backend.engine.fusion import url_key, fuse_results, select_with_coverage
+from backend.engine.planner import plan_initial_queries
 
 
 def site(name, url=None):
@@ -89,8 +89,8 @@ class PlannerTests(unittest.IsolatedAsyncioTestCase):
         # Import search with a mock DDGS, then replace search_web only.
         import importlib
         with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=object)}):
-            sys.modules.pop('search',None)
-            search=importlib.import_module('search')
+            sys.modules.pop('backend.engine.search',None)
+            search=importlib.import_module('backend.engine.search')
             with patch.object(search,'search_web',AsyncMock(side_effect=[[site('a'),site('b')],[site('b')]])) as mock:
                 result=await search.multi_query_search(['first',' First ','second'])
                 self.assertEqual(mock.await_count,2)
@@ -99,8 +99,8 @@ class PlannerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_ranker_preserves_provenance_and_rejects_invalid_ids(self):
         import importlib
-        sys.modules.pop('ranking',None)
-        ranking=importlib.import_module('ranking')
+        sys.modules.pop('backend.engine.ranking',None)
+        ranking=importlib.import_module('backend.engine.ranking')
         rows=fuse_results([('pricing',[site('a')]),('privacy',[site('b')])])
         self.create.return_value=reply({'rankings':[{'id':2,'score':91},{'id':1,'score':20},
             {'id':99,'score':100}]})

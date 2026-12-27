@@ -37,9 +37,9 @@ class AccuracyTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(self.modules.stop)
         for name in ('llm', 'claims', 'verification', 'agent'):
             sys.modules.pop(name, None)
-        self.llm = importlib.import_module('llm')
-        self.verify = importlib.import_module('verification')
-        self.agent = importlib.import_module('agent')
+        self.llm = importlib.import_module('backend.engine.llm')
+        self.verify = importlib.import_module('backend.engine.verification')
+        self.agent = importlib.import_module('backend.engine.agent')
         self.agent.plan_objectives = AsyncMock(return_value=[{'id':1,'objective':'Question','scope':'whole_question'}])
         self.agent.audit_coverage = AsyncMock(return_value={'valid':True,'complete':True,'meaningful':True,'objectives':[], 'error':None})
         self.sources = [source(i) for i in range(1, 6)]

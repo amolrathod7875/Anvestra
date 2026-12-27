@@ -1,23 +1,23 @@
 import asyncio
-from token_budget import budget_evidence, TokenBudgetError, daily_quota_message
+from backend.engine.token_budget import budget_evidence, TokenBudgetError, daily_quota_message
 import json
 import time
 from datetime import date
 from collections import defaultdict
-from diagnostics import error_label
+from backend.engine.diagnostics import error_label
 
-from query import rewrite_query
-from planner import plan_initial_queries, _json_request, VALIDATE
-from fusion import url_key, select_with_coverage
-from freshness import temporal_window
-from source_quality import choose_diverse
-from search import multi_query_search
-from ranking import rank_websites
-from crawl import crawl_web
-from evidence import select_evidence
-from llm import client, MODEL, build_context, generate_answer
-from verification import verify_and_repair, verify_partial
-from research_coverage import (plan_objectives, audit_coverage, gap_issues,
+from backend.engine.query import rewrite_query
+from backend.engine.planner import plan_initial_queries, _json_request, VALIDATE
+from backend.engine.fusion import url_key, select_with_coverage
+from backend.engine.freshness import temporal_window
+from backend.engine.source_quality import choose_diverse
+from backend.engine.search import multi_query_search
+from backend.engine.ranking import rank_websites
+from backend.engine.crawl import crawl_web
+from backend.engine.evidence import select_evidence
+from backend.engine.llm import client, MODEL, build_context, generate_answer
+from backend.engine.verification import verify_and_repair, verify_partial
+from backend.engine.research_coverage import (plan_objectives, audit_coverage, gap_issues,
                                conflict_ids, retain_conflicts)
 
 

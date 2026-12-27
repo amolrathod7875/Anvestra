@@ -5,8 +5,8 @@ import sys
 import types
 import unittest
 from unittest.mock import patch
-from evidence import select_evidence, split_passages, distinct_queries
-from reranker import validate_scores, score_pairs, _load_model
+from backend.engine.evidence import select_evidence, split_passages, distinct_queries
+from backend.engine.reranker import validate_scores, score_pairs, _load_model
 
 
 def source(i, content):

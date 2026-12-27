@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-import replay_v15 as r
+import backend.engine.replay_v15 as replay_v15 as r
 
 
 class ReplayTests(unittest.TestCase):
@@ -95,7 +95,7 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(result['methods']['hybrid']['precision_selected'],0)
 
     def test_actual_selector_mocked_bge(self):
-        import evidence
+        import backend.engine.evidence as evidence
         def scores(pairs): return [.99 if 'newest' in p else .1 for q,p in pairs]
         with patch.object(evidence,'score_pairs',side_effect=scores):
             exp=r.compare(self.snapshot,top_k=1,max_per_source=1)

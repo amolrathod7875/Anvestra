@@ -5,9 +5,9 @@ from collections import Counter
 from importlib.metadata import version, PackageNotFoundError
 from urllib.parse import urlsplit
 from ddgs import DDGS
-from web_urls import result_url
-from fusion import url_key
-from search import registered_backends, GENERAL_PREFERENCE
+from backend.engine.web_urls import result_url
+from backend.engine.fusion import url_key
+from backend.engine.search import registered_backends, GENERAL_PREFERENCE
 
 
 def main(argv=None):

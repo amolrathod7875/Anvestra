@@ -7,16 +7,16 @@ import time
 from datetime import date
 from collections import defaultdict
 from functools import partial
-from llm import groq_client_for, MODEL, completed_text
-from token_budget import daily_quota_message, transient_quota_message, DailyQuotaError, RateLimitCooldownError, count, packed
-from diagnostics import error_label, validation_label
-from llm_gateway import route_json, ProviderError
-from search import multi_query_search
-from crawl import crawl_web
-from fusion import url_key, select_with_coverage
-from freshness import temporal_window, source_host
-from adaptive_evidence import select_compact, evidence_view
-from claims import numeric_literals, norm
+from backend.engine.llm import groq_client_for, MODEL, completed_text
+from backend.engine.token_budget import daily_quota_message, transient_quota_message, DailyQuotaError, RateLimitCooldownError, count, packed
+from backend.engine.diagnostics import error_label, validation_label
+from backend.engine.llm_gateway import route_json, ProviderError
+from backend.engine.search import multi_query_search
+from backend.engine.crawl import crawl_web
+from backend.engine.fusion import url_key, select_with_coverage
+from backend.engine.freshness import temporal_window, source_host
+from backend.engine.adaptive_evidence import select_compact, evidence_view
+from backend.engine.claims import numeric_literals, norm
 
 class AuditSchemaError(ValueError):
     """Only raised for locally validated audit structure; safe to report."""

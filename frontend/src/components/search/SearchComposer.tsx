@@ -24,26 +24,36 @@ export function SearchComposer({ value, onChange, onSubmit, running = false, onS
   const [error, setError] = useState<string | null>(null);
   const [modeOpen, setModeOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number; width: number; up: boolean }>({ top: 0, left: 0, width: 260, up: false });
+  const [posReady, setPosReady] = useState(false);
 
   useEffect(() => {
     if (!modeOpen) return;
-    function update() {
+    setPosReady(false);
+
+    function compute() {
       const t = triggerRef.current;
+      const m = menuRef.current;
       if (!t) return;
       const r = t.getBoundingClientRect();
+      const menuHeight = m ? m.offsetHeight : 260;
       const menuWidth = Math.min(300, window.innerWidth - 16);
       const spaceBelow = window.innerHeight - r.bottom;
-      const up = spaceBelow < 260;
+      const spaceAbove = r.top;
+      const up = spaceAbove >= menuHeight + 8 && spaceAbove >= spaceBelow ? true : (spaceBelow < menuHeight + 8 && spaceAbove >= spaceBelow);
+      const top = up ? r.top - menuHeight - 8 : r.bottom + 8;
       setPos({
-        top: up ? r.top - 8 : r.bottom + 4,
-        left: Math.min(r.left, window.innerWidth - menuWidth - 8),
+        top,
+        left: Math.min(Math.max(8, r.left), window.innerWidth - menuWidth - 8),
         width: menuWidth,
         up,
       });
+      setPosReady(true);
     }
-    update();
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, true);
+
+    // measure after render
+    const id = requestAnimationFrame(() => compute());
+    window.addEventListener('resize', compute);
+    window.addEventListener('scroll', compute, true);
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') { setModeOpen(false); triggerRef.current?.focus(); }
     }
@@ -56,8 +66,9 @@ export function SearchComposer({ value, onChange, onSubmit, running = false, onS
     }
     document.addEventListener('mousedown', onPointerDown);
     return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update, true);
+      cancelAnimationFrame(id);
+      window.removeEventListener('resize', compute);
+      window.removeEventListener('scroll', compute, true);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onPointerDown);
     };
@@ -123,9 +134,8 @@ export function SearchComposer({ value, onChange, onSubmit, running = false, onS
                   style={{
                     width: pos.width,
                     left: pos.left,
-                    top: pos.up ? undefined : pos.top,
-                    bottom: pos.up ? window.innerHeight - pos.top : undefined,
-                    transform: pos.up ? 'translateY(-100%)' : undefined,
+                    top: pos.top,
+                    visibility: posReady ? 'visible' : 'hidden',
                   }}
                 >
                   {MODES.map(({ id, label, description, icon: Icon }) => (

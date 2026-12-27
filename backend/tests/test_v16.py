@@ -20,7 +20,7 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
                  'citations':types.SimpleNamespace(extract_citations=lambda x:[])}
         self.stack=patch.dict(sys.modules,modules); self.stack.start(); self.addCleanup(self.stack.stop)
         for name in ('adaptive','adaptive_evidence','claims'): sys.modules.pop(name,None)
-        self.a=importlib.import_module('adaptive'); self.e=importlib.import_module('adaptive_evidence')
+        self.a=importlib.import_module('backend.engine.adaptive'); self.e=importlib.import_module('backend.engine.adaptive_evidence')
         self.env=patch.dict(os.environ,{'WEB_V16_RERANK':'adaptive','WEB_RERANKER':'bge','WEB_V16_EVIDENCE_TOKENS':'1400'}); self.env.start(); self.addCleanup(self.env.stop)
         os.environ.pop('WEB_MAX_LOGICAL_LLM_CALLS',None)
         self.addCleanup(lambda: [sys.modules.pop(n,None) for n in ('adaptive','adaptive_evidence')])
@@ -807,7 +807,7 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
 
 class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        import llm_gateway
+        import backend.engine.llm_gateway as llm_gateway
         self.g=llm_gateway
         self.env=patch.dict(os.environ,{'WEB_PLANNER_PROVIDER':'cohere','WEB_GENERATOR_PROVIDER':'groq',
             'WEB_VERIFIER_PROVIDER':'groq','WEB_LLM_FALLBACK':'1','COHERE_API_KEY':'test-key-only'},clear=False)
@@ -890,7 +890,7 @@ class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
 class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
     """Verify task routing using synthetic credentials and mocked SDK only."""
     def setUp(self):
-        import token_budget as tb
+        import backend.engine.token_budget as token_budget as tb
         self.tb=tb
         self.env=patch.dict(os.environ,{
             'GROQ_API_KEY':'mock-primary-only',
@@ -923,7 +923,7 @@ class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
               'citations':types.SimpleNamespace(extract_citations=lambda x:[])}
         self.stack=patch.dict(sys.modules,mods);self.stack.start();self.addCleanup(self.stack.stop)
         for name in ('llm','adaptive','claims'):sys.modules.pop(name,None)
-        self.llm=importlib.import_module('llm');self.a=importlib.import_module('adaptive')
+        self.llm=importlib.import_module('backend.engine.llm');self.a=importlib.import_module('backend.engine.adaptive')
         self.addCleanup(lambda:[sys.modules.pop(n,None) for n in ('llm','adaptive','claims')])
         self.est=patch.object(tb,'input_estimate',return_value=500);self.est.start();self.addCleanup(self.est.stop)
         tb._daily_cooldowns.clear();self.addCleanup(tb._daily_cooldowns.clear)
@@ -973,7 +973,7 @@ class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
 
 class RetryWaitTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        import token_budget as tb
+        import backend.engine.token_budget as token_budget as tb
         self.tb=tb
         tb._transient_cooldowns.clear(); tb._daily_cooldowns.clear()
         self.addCleanup(tb._transient_cooldowns.clear); self.addCleanup(tb._daily_cooldowns.clear)

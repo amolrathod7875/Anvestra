@@ -1,8 +1,8 @@
 """Pre-crawl candidate relevance assessment. RRF is not factual verification."""
 import json
 from datetime import date
-from llm import client, MODEL
-from source_quality import source_hint
+from backend.engine.llm import client, MODEL
+from backend.engine.source_quality import source_hint
 
 RANKING_PROMPT = '''Rank web candidates against the original question and its research focus.
 Each candidate can be relevant to just one requested requirement; do not require

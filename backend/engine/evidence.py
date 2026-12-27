@@ -3,7 +3,7 @@ import math
 import os
 import re
 from collections import Counter, defaultdict
-from reranker import score_pairs, validate_scores
+from backend.engine.reranker import score_pairs, validate_scores
 
 STOP_WORDS = set('''a an the is are was were be been being of in on at to for from by with and or as it its this that these those what which who how why when where can could should would do does did me my you your explain tell please bro about'''.split())
 

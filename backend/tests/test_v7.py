@@ -27,17 +27,17 @@ class V7Tests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(self.modules.stop)
         for name in ('router', 'chat', 'main'):
             sys.modules.pop(name, None)
-        self.router = importlib.import_module('router')
-        self.chat = importlib.import_module('chat')
-        self.main = importlib.import_module('main')
-        self.memory = importlib.import_module('memory').ConversationMemory()
+        self.router = importlib.import_module('backend.engine.router')
+        self.chat = importlib.import_module('backend.engine.chat')
+        self.main = importlib.import_module('backend.app.main')
+        self.memory = importlib.import_module('backend.engine.memory').ConversationMemory()
 
     def reply(self, **data):
         self.create.return_value = types.SimpleNamespace(choices=[
             types.SimpleNamespace(message=types.SimpleNamespace(content=json.dumps(data)))])
 
     def test_memory(self):
-        from memory import ConversationMemory
+        from backend.engine.memory import ConversationMemory
         memory = ConversationMemory(max_turns=2)
         for i in range(3):
             memory.add_turn(str(i), 'answer')
@@ -46,7 +46,7 @@ class V7Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(memory.get_history(), [])
 
     def test_source_mapping_and_char_budget(self):
-        from memory import ConversationMemory
+        from backend.engine.memory import ConversationMemory
         memory = ConversationMemory(max_chars=200)
         memory.add_turn('Question', 'Answer [2]', [{'id': 2, 'title': 'Docs', 'url': 'https://example.com'}])
         self.assertIn('https://example.com', memory.get_history()[-1]['content'])

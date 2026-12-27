@@ -6,7 +6,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 from unittest.mock import AsyncMock
-from evaluation import (load_dataset, evaluate_case, summarize, citation_integrity,
+from backend.engine.evaluation import (load_dataset, evaluate_case, summarize, citation_integrity,
                         append_json, read_run, make_review, read_scores)
 
 class EvaluationTests(unittest.IsolatedAsyncioTestCase):

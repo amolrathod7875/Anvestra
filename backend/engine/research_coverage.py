@@ -5,7 +5,7 @@ Judgments remain model assessments. Exact quotes prove traceability, not truth.
 import json
 from datetime import date
 from collections import defaultdict
-from diagnostics import error_label, validation_label
+from backend.engine.diagnostics import error_label, validation_label
 
 MAX_OBJECTIVES = 8
 MAX_PINNED = 6
@@ -45,7 +45,7 @@ def key(text):
 
 async def _request(prompt, payload):
     # Import lazily to keep tests and standalone utility calls lightweight.
-    from llm import client, MODEL, completed_text
+    from backend.engine.llm import client, MODEL, completed_text
     response = await client.chat.completions.create(
         model=MODEL, messages=[{'role':'system','content':prompt},
             {'role':'user','content':json.dumps(payload,ensure_ascii=False)}],
@@ -81,8 +81,8 @@ async def plan_objectives(question, search_plan):
 
 
 def validate_coverage(objectives, answer, sources, data):
-    from claims import passage_index, answer_units, norm
-    from citations import extract_citations
+    from backend.engine.claims import passage_index, answer_units, norm
+    from backend.engine.citations import extract_citations
     index=passage_index(sources)
     units={u['id']:u['text'] for u in answer_units(answer)}
     expected={o['id']:o for o in objectives}
@@ -129,7 +129,7 @@ def validate_coverage(objectives, answer, sources, data):
 
 
 async def audit_coverage(question, objectives, answer, sources):
-    from claims import passage_index, answer_units
+    from backend.engine.claims import passage_index, answer_units
     try:
         if not sources or not isinstance(answer,str) or not answer.strip():
             return {'valid':True,'complete':False,'meaningful':False,'error':None,
@@ -186,7 +186,7 @@ def retain_conflicts(current, previous, pins):
     Allows up to six extra passages beyond normal evidence budget. IDs and
     source metadata remain unchanged. No new facts are synthesized.
     """
-    from claims import passage_index
+    from backend.engine.claims import passage_index
     if not pins: return current
     present=passage_index(current)
     old=passage_index(previous)

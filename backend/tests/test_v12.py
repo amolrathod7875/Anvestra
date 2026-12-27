@@ -36,7 +36,7 @@ class ClaimTests(unittest.IsolatedAsyncioTestCase):
         ctx.start(); self.addCleanup(ctx.stop)
         for name in ('llm','claims','verification'):
             sys.modules.pop(name,None)
-        self.c=importlib.import_module('claims'); self.v=importlib.import_module('verification')
+        self.c=importlib.import_module('backend.engine.claims'); self.v=importlib.import_module('backend.engine.verification')
         self.sources=[source(1,'The plan costs $20 per month.'),source(2,'The plan does not include unlimited storage.')]
         self.index=self.c.passage_index(self.sources)
         self.answer='The plan costs $20. [1]'

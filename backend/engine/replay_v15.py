@@ -79,9 +79,9 @@ def make_snapshot(question, queries, sources, *, capture_info=None):
 async def capture(args):
     # Explicit queries and RRF order only: this is a retrieval experiment,
     # not the complete agent's search/ranking/verification loop.
-    from search import multi_query_search
-    from crawl import crawl_web
-    from freshness import temporal_window
+    from backend.engine.search import multi_query_search
+    from backend.engine.crawl import crawl_web
+    from backend.engine.freshness import temporal_window
     queries = queries_for(args.question, args.search_query)
     if not 1 <= args.pages <= 15:
         raise ValueError('pages must be between 1 and 15')
@@ -103,7 +103,7 @@ async def capture(args):
 
 
 def selected_passages(evidence, snapshot):
-    from evidence import split_passages
+    from backend.engine.evidence import split_passages
     source_map = {s['id']: s for s in snapshot['sources']}
     pool = {}
     backends = set()
@@ -139,7 +139,7 @@ def compare(snapshot_record, *, top_k=15, max_per_source=3, candidate_limit=48, 
     if not (1 <= top_k <= 48 and 1 <= max_per_source <= top_k and 1 <= candidate_limit <= 48):
         raise ValueError('Invalid evidence budget')
     if selector is None:
-        from evidence import select_evidence as selector
+        from backend.engine.evidence import select_evidence as selector
     # Both runs use exactly the same frozen inputs and evidence settings.
     # The only intended ranking variable is WEB_RERANKER.
     settings = {'top_k': top_k, 'max_per_source': max_per_source,

@@ -125,11 +125,11 @@ async def run(args):
     if not cases:
         raise ValueError('No selected questions')
     if args.engine=='adaptive':
-        from adaptive import run_agent
+        from backend.engine.adaptive import run_agent
         route_message=None
     else:
-        from agent import run_agent
-        from router import route_message
+        from backend.engine.agent import run_agent
+        from backend.engine.router import route_message
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     config = dict(type='manifest', version=args.version, dataset_sha256=digest, rounds=args.rounds,

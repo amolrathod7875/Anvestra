@@ -1,6 +1,6 @@
 """Stream direct conversation using the existing asynchronous Groq client."""
 
-from llm import client, MODEL
+from backend.engine.llm import client, MODEL
 
 DIRECT_PROMPT = """
 You are a helpful conversational assistant. Use previous conversation turns

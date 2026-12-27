@@ -2,7 +2,7 @@ import os
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
-import token_budget as tb
+import backend.engine.token_budget as token_budget as tb
 
 
 def source(i, texts):

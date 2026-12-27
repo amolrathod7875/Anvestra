@@ -1,7 +1,7 @@
 """Bounded query decomposition. Original and validated rewrite are always retained."""
 import json
 from datetime import date
-from fusion import query_key
+from backend.engine.fusion import query_key
 
 PROMPT = '''You are a web research query planner. Return valid JSON only:
 {"queries":[{"objective":"explicit information requirement","query":"targeted search query"}]}
@@ -23,7 +23,7 @@ Return only IDs from the candidates, or an empty list.'''
 
 
 async def _json_request(system, payload):
-    from llm import client, MODEL
+    from backend.engine.llm import client, MODEL
     response = await client.chat.completions.create(
         model=MODEL, messages=[{'role':'system','content':system},
             {'role':'user','content':json.dumps(payload, ensure_ascii=False)}],

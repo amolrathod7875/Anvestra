@@ -1,5 +1,5 @@
 """Weak provenance signals; never treat a domain as proof of correctness."""
-from freshness import source_host
+from backend.engine.freshness import source_host
 
 
 def source_hint(url):

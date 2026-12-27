@@ -46,7 +46,7 @@ class SearchRequest(BaseModel):
 
 async def research(question, *, mode, history, on_stage):
     # Lazy import keeps the health check usable even if provider setup is incomplete.
-    from adaptive import run_agent
+    from backend.engine.adaptive import run_agent
     return await run_agent(question, mode=mode, history=history, on_stage=on_stage)
 
 

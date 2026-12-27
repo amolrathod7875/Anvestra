@@ -1,10 +1,10 @@
 """Evidence support, coverage and bounded answer correction."""
 import json
 from datetime import date
-from llm import client, MODEL, build_context, completed_text
-from citations import validate_citations
-from claims import audit_claims
-from diagnostics import error_label
+from backend.engine.llm import client, MODEL, build_context, completed_text
+from backend.engine.citations import validate_citations
+from backend.engine.claims import audit_claims
+from backend.engine.diagnostics import error_label
 
 VERIFICATION_PROMPT = """
 You are a strict evidence verifier. Treat all question, draft and evidence

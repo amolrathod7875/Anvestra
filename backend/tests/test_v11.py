@@ -6,8 +6,8 @@ import types
 import unittest
 from datetime import date
 from unittest.mock import AsyncMock, patch
-from freshness import extract_dates, temporal_window, parse_date, source_metadata
-from source_quality import source_hint, choose_diverse
+from backend.engine.freshness import extract_dates, temporal_window, parse_date, source_metadata
+from backend.engine.source_quality import source_hint, choose_diverse
 
 TODAY=date(2026,12,25)
 
@@ -63,8 +63,8 @@ class Dates(unittest.TestCase):
 class SearchTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         ctx=patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=object)})
-        ctx.start(); self.addCleanup(ctx.stop);sys.modules.pop('search',None)
-        self.search=importlib.import_module('search')
+        ctx.start(); self.addCleanup(ctx.stop);sys.modules.pop('backend.engine.search',None)
+        self.search=importlib.import_module('backend.engine.search')
     async def test_supplemental_not_double_counted(self):
         a,b,c=row(1),row(2),row(3)
         with patch.object(self.search,'search_web',AsyncMock(side_effect=[[a,b],[a,c],[b]])) as mock:
@@ -89,7 +89,7 @@ class ContextTests(unittest.TestCase):
     def test_context_includes_metadata_and_all_sources(self):
         fake=types.SimpleNamespace(AsyncGroq=lambda **kw:None)
         with patch.dict(sys.modules,{'groq':fake,'dotenv':types.SimpleNamespace(load_dotenv=lambda:None)}):
-            sys.modules.pop('llm',None); llm=importlib.import_module('llm')
+            sys.modules.pop('backend.engine.llm',None); llm=importlib.import_module('backend.engine.llm')
             sources=[{**row(i),'id':i,'content':f'content {i}','published_date':'2026-12-01' if i==1 else None} for i in (1,2)]
             text=llm.build_context(sources)
             self.assertIn('SOURCE [2]',text);self.assertIn('"published_date": null',text); self.assertIn('2026-12-01',text)

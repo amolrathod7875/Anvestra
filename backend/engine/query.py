@@ -1,4 +1,4 @@
-from llm import client, MODEL
+from backend.engine.llm import client, MODEL
 
 QUERY_PROMPT = """
 You are an intelligent web search query optimizer.

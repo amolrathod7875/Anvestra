@@ -6,7 +6,7 @@ import types
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from research_coverage import (objective_plan, validate_coverage, gap_issues,
+from backend.engine.research_coverage import (objective_plan, validate_coverage, gap_issues,
                                conflict_ids, retain_conflicts, plan_objectives, audit_coverage)
 
 
@@ -126,7 +126,7 @@ class AgentCoverageTests(unittest.IsolatedAsyncioTestCase):
            'evidence':types.SimpleNamespace(select_evidence=lambda **kw:kw['sources'])})
         ctx.start();self.addCleanup(ctx.stop)
         for n in ('llm','claims','verification','agent'):sys.modules.pop(n,None)
-        self.agent=importlib.import_module('agent')
+        self.agent=importlib.import_module('backend.engine.agent')
         self.objectives=objective_plan('Price and storage?',['Price','Storage'])
         self.agent.plan_initial_queries=AsyncMock(return_value=[{'query':'Price and storage?','objective':'Original user request'}])
         self.agent.plan_objectives=AsyncMock(return_value=self.objectives)

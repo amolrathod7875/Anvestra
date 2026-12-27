@@ -5,8 +5,8 @@ import sys
 import types
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
-import token_budget as tb
-from web_urls import clean_url, usable_page
+import backend.engine.token_budget as token_budget as tb
+from backend.engine.web_urls import clean_url, usable_page
 
 
 class DailyLimit(Exception):
@@ -54,8 +54,8 @@ class DailyQuotaTests(unittest.IsolatedAsyncioTestCase):
             'crawl':types.SimpleNamespace(crawl_web=AsyncMock()),
             'verification':types.SimpleNamespace(verify_and_repair=AsyncMock(),verify_partial=AsyncMock())}
         with patch.dict(sys.modules,mods):
-            sys.modules.pop('agent',None)
-            agent=importlib.import_module('agent')
+            sys.modules.pop('backend.engine.agent',None)
+            agent=importlib.import_module('backend.engine.agent')
             with patch.object(agent,'plan_initial_queries',AsyncMock()) as plan:
                 result=await agent.run_agent('Why does RAG reduce hallucinations?',3)
                 plan.assert_not_awaited()
@@ -89,16 +89,16 @@ class SearchFallback(unittest.IsolatedAsyncioTestCase):
     async def test_alternate_backend_used_on_opaque_results(self):
         text=Mock(side_effect=[[{'href':'https://duckduckgo.com/go/v1/token','title':'bad'}],[{'href':'https://example.org/article','title':'RAG','body':'evidence'}]])
         with patch.dict(sys.modules,fake_ddgs(text)), patch.dict(os.environ,{'DDGS_BACKEND':'yahoo','DDGS_FALLBACK_BACKENDS':'startpage'}):
-            sys.modules.pop('search',None)
-            search=importlib.import_module('search')
+            sys.modules.pop('backend.engine.search',None)
+            search=importlib.import_module('backend.engine.search')
             out=await search.search_web('RAG',max_results=1)
         self.assertEqual(out[0]['url'],'https://example.org/article')
         self.assertEqual([c.kwargs['backend'] for c in text.call_args_list],['yahoo','startpage'])
     async def test_valid_primary_no_extra_search(self):
         text=Mock(return_value=[{'href':'https://example.org/a','title':'a'}])
         with patch.dict(sys.modules,fake_ddgs(text)),patch.dict(os.environ,{'DDGS_BACKEND':'yahoo','DDGS_FALLBACK_BACKENDS':'startpage,yahoo'}):
-            sys.modules.pop('search',None)
-            search=importlib.import_module('search')
+            sys.modules.pop('backend.engine.search',None)
+            search=importlib.import_module('backend.engine.search')
             out=await search.search_web('RAG',max_results=1)
         self.assertEqual(len(out),1)
         self.assertEqual(text.call_count,1)

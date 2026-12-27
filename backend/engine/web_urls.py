@@ -3,7 +3,7 @@ import base64
 import binascii
 import ipaddress
 from urllib.parse import urljoin, urlsplit, parse_qs
-from fusion import url_key
+from backend.engine.fusion import url_key
 
 
 def is_duck_host(host):

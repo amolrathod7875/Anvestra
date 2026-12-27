@@ -3,9 +3,9 @@ import os
 import re
 from collections import Counter
 from urllib.parse import urlsplit
-from evidence import tokenize, bm25_matrix
-from reranker import score_pairs, validate_scores
-from token_budget import count, packed
+from backend.engine.evidence import tokenize, bm25_matrix
+from backend.engine.reranker import score_pairs, validate_scores
+from backend.engine.token_budget import count, packed
 
 
 def context_passages(text, target_words=60, max_words=90, overlap=22):

@@ -3,9 +3,9 @@
 import asyncio
 import time
 
-from citations import get_cited_sources
-from memory import ConversationMemory
-from chat import stream_chat
+from backend.engine.citations import get_cited_sources
+from backend.engine.memory import ConversationMemory
+from backend.engine.chat import stream_chat
 
 HELP = """
 Commands:
@@ -24,8 +24,8 @@ Commands:
 
 async def handle_message(question, memory, mode='auto', forced_route=None):
     # Legacy API is imported only for legacy callers; the terminal uses adaptive.
-    from agent import run_agent
-    from router import route_message, BUDGETS
+    from backend.engine.agent import run_agent
+    from backend.engine.router import route_message, BUDGETS
     start = time.perf_counter()
     history = memory.get_history()
     decision = await route_message(question, history, forced_route)
@@ -74,8 +74,8 @@ async def handle_message(question, memory, mode='auto', forced_route=None):
 
 
 async def main():
-    from adaptive import run_agent as run_adaptive
-    from diagnostics import error_label
+    from backend.engine.adaptive import run_agent as run_adaptive
+    from backend.engine.diagnostics import error_label
     memory=ConversationMemory(max_turns=3,max_chars=3200); mode='auto'
     print('AI WEB SEARCH ENGINE — WEB FIRST')
     print('/auto /quick /smart /deep | /web QUESTION | /chat QUESTION | /clear | exit')

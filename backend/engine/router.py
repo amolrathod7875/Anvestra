@@ -3,8 +3,8 @@
 import json
 from datetime import date
 
-from llm import client, MODEL
-from token_budget import daily_quota_message
+from backend.engine.llm import client, MODEL
+from backend.engine.token_budget import daily_quota_message
 
 BUDGETS = {'quick': 1, 'smart': 2, 'deep': 3}
 

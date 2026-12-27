@@ -7,8 +7,8 @@ from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 import math
 from ddgs import DDGS
-from fusion import fuse_results, url_key, query_key
-from web_urls import result_url
+from backend.engine.fusion import fuse_results, url_key, query_key
+from backend.engine.web_urls import result_url
 
 
 # Preference order is provisional, not a measured ranking. Never submit a

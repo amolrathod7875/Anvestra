@@ -6,8 +6,8 @@ from datetime import date
 from functools import lru_cache
 from groq import AsyncGroq
 from dotenv import load_dotenv
-from token_budget import budget_client
-from llm_gateway import ProviderError
+from backend.engine.token_budget import budget_client
+from backend.engine.llm_gateway import ProviderError
 
 load_dotenv()
 

@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-import evaluation as ev
+import backend.engine.evaluation as evaluation as ev
 
 ROOT = Path(__file__).resolve().parent
 HOLDOUT = ROOT / 'benchmark_holdout.json'
@@ -66,11 +66,11 @@ async def run(args):
         raise ValueError('Invalid timeout or pause')
     # Import first so the application's load_dotenv() has already executed.
     if args.engine=='adaptive':
-        from adaptive import run_agent
+        from backend.engine.adaptive import run_agent
         route_message=None
     else:
-        from agent import run_agent
-        from router import route_message
+        from backend.engine.agent import run_agent
+        from backend.engine.router import route_message
     manifest = dict(type='manifest', kind='engine', version=args.version,
                     dataset_sha256=digest, selected_ids=[c['id'] for c in cases],
                     rounds=args.rounds, timeout=args.timeout, pause=args.pause,
