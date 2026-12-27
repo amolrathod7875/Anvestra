@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-import backend.engine.replay_v15 as replay_v15 as r
+import backend.engine.replay_v15 as r
 
 
 class ReplayTests(unittest.TestCase):

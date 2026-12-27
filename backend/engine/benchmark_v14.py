@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-import backend.engine.evaluation as evaluation as ev
+import backend.engine.evaluation as ev
 
 ROOT = Path(__file__).resolve().parent
 HOLDOUT = ROOT / 'benchmark_holdout.json'

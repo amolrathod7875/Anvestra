@@ -5,7 +5,7 @@ import sys
 import types
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
-import backend.engine.token_budget as token_budget as tb
+import backend.engine.token_budget as tb
 from backend.engine.web_urls import clean_url, usable_page
 
 

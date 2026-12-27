@@ -890,7 +890,7 @@ class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
 class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
     """Verify task routing using synthetic credentials and mocked SDK only."""
     def setUp(self):
-        import backend.engine.token_budget as token_budget as tb
+        import backend.engine.token_budget as tb
         self.tb=tb
         self.env=patch.dict(os.environ,{
             'GROQ_API_KEY':'mock-primary-only',
@@ -973,7 +973,7 @@ class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
 
 class RetryWaitTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        import backend.engine.token_budget as token_budget as tb
+        import backend.engine.token_budget as tb
         self.tb=tb
         tb._transient_cooldowns.clear(); tb._daily_cooldowns.clear()
         self.addCleanup(tb._transient_cooldowns.clear); self.addCleanup(tb._daily_cooldowns.clear)
