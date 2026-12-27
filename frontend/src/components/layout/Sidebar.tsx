@@ -47,9 +47,9 @@ export function Sidebar({ onClose, open }: { onClose?: () => void; open?: boolea
     );
   }
   return (
-    <aside
-      className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col border-r border-border bg-surface p-4 transition-transform duration-200 md:static md:z-auto md:h-screen md:w-64 md:shrink-0 ${open ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
-    >
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex h-full w-64 shrink-0 flex-col border-r border-border bg-surface p-4 transition-transform duration-200 md:static md:z-auto md:h-full md:w-64 md:shrink-0 ${open ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
+      >
       <div className="flex items-center gap-3">
         <Logo size={36} />
         <div className="min-w-0">
@@ -77,15 +77,9 @@ export function Sidebar({ onClose, open }: { onClose?: () => void; open?: boolea
         <Link to="/history" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-ink hover:bg-bg-secondary">
           <Compass size={16} /> History
         </Link>
-        <Link to="/settings" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-ink hover:bg-bg-secondary">
-          <Settings size={16} /> Settings
-        </Link>
-        <Link to="/about" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-ink hover:bg-bg-secondary">
-          <Info size={16} /> About Anvestra
-        </Link>
       </nav>
       <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-secondary">Search conversations</p>
-      <div className="mt-2 flex-1 overflow-y-auto">
+       <div className="mt-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {groupConversations(conversations).map((group) => (
           <div key={group.label} className="mb-4">
             <p className="px-3 text-[11px] font-semibold uppercase tracking-wide text-secondary">{group.label}</p>

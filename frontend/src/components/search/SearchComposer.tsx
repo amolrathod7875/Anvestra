@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowUp, ChevronDown, CircleStop } from 'lucide-react';
 import { validateQuestion } from '../../utils/validators';
 import { MODES } from './ModeSelector';
@@ -18,16 +19,48 @@ interface SearchComposerProps {
 
 export function SearchComposer({ value, onChange, onSubmit, running = false, onStop, placeholder, maxLength = 1000, mode = 'auto', onModeChange }: SearchComposerProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [modeOpen, setModeOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number; up: boolean }>({ top: 0, left: 0, width: 260, up: false });
 
   useEffect(() => {
     if (!modeOpen) return;
+    function update() {
+      const t = triggerRef.current;
+      if (!t) return;
+      const r = t.getBoundingClientRect();
+      const menuWidth = Math.min(300, window.innerWidth - 16);
+      const spaceBelow = window.innerHeight - r.bottom;
+      const up = spaceBelow < 260;
+      setPos({
+        top: up ? r.top - 8 : r.bottom + 4,
+        left: Math.min(r.left, window.innerWidth - menuWidth - 8),
+        width: menuWidth,
+        up,
+      });
+    }
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') { setModeOpen(false); triggerRef.current?.focus(); }
+    }
+    document.addEventListener('keydown', onKey);
     function onPointerDown(event: MouseEvent) {
-      if (!(event.target as HTMLElement).closest('[data-mode-dropdown]')) setModeOpen(false);
+      const target = event.target as Node;
+      if (triggerRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
+      setModeOpen(false);
     }
     document.addEventListener('mousedown', onPointerDown);
-    return () => document.removeEventListener('mousedown', onPointerDown);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
   }, [modeOpen]);
 
   function adjustHeight() {
@@ -74,7 +107,7 @@ export function SearchComposer({ value, onChange, onSubmit, running = false, onS
         <div className="flex items-center justify-between gap-3 border-t border-border/70 px-3 py-2.5">
           <div className="flex items-center gap-2">
             <div className="relative" data-mode-dropdown>
-              <button type="button" className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-bg-secondary" onClick={() => setModeOpen((v) => !v)} aria-haspopup="menu" aria-expanded={modeOpen}>
+              <button ref={triggerRef} type="button" className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-bg-secondary" onClick={() => setModeOpen((v) => !v)} aria-haspopup="menu" aria-expanded={modeOpen}>
                 {(() => {
                   const current = MODES.find((m) => m.id === mode)!;
                   const Icon = current.icon;
@@ -82,28 +115,38 @@ export function SearchComposer({ value, onChange, onSubmit, running = false, onS
                 })()}
                 <ChevronDown size={14} className="text-secondary" />
               </button>
-              {modeOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setModeOpen(false)} />
-                  <div role="menu" className="absolute left-0 z-50 mt-1 w-56 overflow-hidden rounded-lg border border-border bg-elevated py-1 shadow-md">
-                    {MODES.map(({ id, label, description, icon: Icon }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={mode === id}
-                        className={`flex w-full items-start gap-2 px-3 py-2 text-left text-sm ${mode === id ? 'bg-accent/10 text-accent' : 'text-ink hover:bg-bg-secondary'}`}
-                        onClick={() => { onModeChange?.(id); setModeOpen(false); }}
-                      >
-                        <Icon size={15} className="mt-0.5 shrink-0" />
-                        <span>
-                          <span className="block font-medium">{label}</span>
-                          <span className="block text-xs text-secondary">{description}</span>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </>
+              {modeOpen && createPortal(
+                <div
+                  ref={menuRef}
+                  role="menu"
+                  className="fixed z-[100] overflow-hidden rounded-xl border border-border bg-elevated py-1 shadow-md"
+                  style={{
+                    width: pos.width,
+                    left: pos.left,
+                    top: pos.up ? undefined : pos.top,
+                    bottom: pos.up ? window.innerHeight - pos.top : undefined,
+                    transform: pos.up ? 'translateY(-100%)' : undefined,
+                  }}
+                >
+                  {MODES.map(({ id, label, description, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={mode === id}
+                      className={`flex w-full items-start gap-2 px-3 py-2 text-left text-sm ${mode === id ? 'bg-accent/10 text-accent' : 'text-ink hover:bg-bg-secondary'}`}
+                      onClick={() => { onModeChange?.(id); setModeOpen(false); triggerRef.current?.focus(); }}
+                    >
+                      <Icon size={15} className="mt-0.5 shrink-0" />
+                      <span className="flex-1">
+                        <span className="block font-medium">{label}</span>
+                        <span className="block text-xs text-secondary">{description}</span>
+                      </span>
+                      {mode === id && <span className="text-accent">✓</span>}
+                    </button>
+                  ))}
+                </div>,
+                document.body
               )}
             </div>
             <span className="flex items-center gap-1.5 text-xs text-secondary">

@@ -174,6 +174,42 @@ a {
   max-width: 100%;
 }
 
+/* Theme-aware scrollbars */
+:root {
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
+  --scrollbar-width-main: 8px;
+  --scrollbar-width-secondary: 6px;
+}
+html.dark {
+  --scrollbar-track: #101c27;
+  --scrollbar-thumb: #344956;
+  --scrollbar-thumb-hover: #506675;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-width-main);
+  height: var(--scrollbar-width-main);
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -9,7 +9,7 @@ const SUGGESTIONS: Array<{ category: string; title: string; description: string;
 
 export function SearchSuggestions({ onSelect }: { onSelect: (question: string) => void }) {
   return (
-    <div className="mt-10 w-full">
+    <div className="mt-6 w-full">
       <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-secondary">Suggested research questions</p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {SUGGESTIONS.map(({ title, description, icon: Icon }) => (

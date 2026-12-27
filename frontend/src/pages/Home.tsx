@@ -22,7 +22,7 @@ export function Home() {
     setQuestion('');
   };
   return (
-    <div className="mx-auto flex w-full max-w-[800px] flex-col items-center px-4 pt-16 pb-24 md:px-8">
+    <div className="mx-auto flex w-full max-w-[800px] flex-col items-center px-4 pt-8 pb-8 md:px-8 md:pt-12">
       <Logo size={56} />
       <h1 className="mt-6 text-center text-[40px] font-semibold tracking-tight md:text-[44px]">What will you discover today?</h1>
       <p className="mt-3 text-center text-[15px] text-secondary">Knowledge, backed by evidence.</p>
@@ -37,7 +37,7 @@ export function Home() {
         />
       </div>
       <SearchSuggestions onSelect={(q) => setQuestion(q)} />
-      <footer className="mt-16 w-full border-t border-border pt-6 text-center text-xs text-secondary">
+      <footer className="mt-8 w-full border-t border-border pt-4 text-center text-xs text-secondary">
         <p>Anvestra runs in demonstration mode. Research data is simulated locally; no backend is contacted.</p>
         <p>Search. Discover. Verify.</p>
       </footer>

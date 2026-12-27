@@ -7,11 +7,11 @@ import { MobileDrawer } from './MobileDrawer';
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   return (
-    <div className="flex min-h-screen bg-bg text-ink">
+    <div className="flex h-screen h-[100dvh] overflow-hidden bg-bg text-ink">
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col min-h-0 overflow-hidden">
         <Header onMenu={() => setDrawerOpen(true)} />
-        <main className="flex-1">
+        <main className="flex-1 min-h-0 overflow-y-auto">
           <Outlet />
         </main>
       </div>
