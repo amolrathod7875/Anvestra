@@ -1,0 +1,38 @@
+import { test } from '@playwright/test';
+import fs from 'node:fs';
+
+test('capture redesign screenshots', async ({ page }) => {
+  fs.mkdirSync('/tmp/kilo/redesign', { recursive: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('http://localhost:5173/');
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: '/tmp/kilo/redesign/01-desktop-home-dark.png' });
+  await page.getByRole('button', { name: /Theme:/ }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: '/tmp/kilo/redesign/02-desktop-home-light.png' });
+  await page.getByRole('button', { name: /Theme:/ }).click();
+  await page.waitForTimeout(200);
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: '/tmp/kilo/redesign/04-desktop-sidebar-collapsed.png' });
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await page.waitForTimeout(300);
+  await page.getByLabel('Research question').fill('Explain how Reciprocal Rank Fusion works');
+  await page.getByRole('button', { name: 'Submit research' }).click();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: '/tmp/kilo/redesign/05-research-in-progress.png' });
+  await page.getByText('Evidence review passed.').waitFor({ timeout: 15000 });
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: '/tmp/kilo/redesign/06-desktop-research-answer.png' });
+  await page.getByRole('tab', { name: 'Evidence' }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: '/tmp/kilo/redesign/08-evidence-explorer.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://localhost:5173/');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: '/tmp/kilo/redesign/09-mobile-home.png' });
+  await page.getByLabel('Research question').fill('Explain how Reciprocal Rank Fusion works');
+  await page.getByRole('button', { name: 'Submit research' }).click();
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: '/tmp/kilo/redesign/10-mobile-research.png' });
+});

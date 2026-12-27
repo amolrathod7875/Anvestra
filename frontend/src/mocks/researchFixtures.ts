@@ -215,3 +215,6 @@ export function setMockScenario(id: MockScenarioId): void {
 export function getMockScenario(): MockScenarioId {
   return override ?? 'default';
 }
+
+RESULTS.reviewed.demoScenario = 'reviewed';
+RESULTS.partial.demoScenario = 'partial';

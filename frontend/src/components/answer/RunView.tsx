@@ -4,9 +4,6 @@ import { AnswerRenderer } from './AnswerRenderer';
 import { AnswerActions } from './AnswerActions';
 import { VerificationStatus } from './VerificationStatus';
 import { ResearchProgress } from '../search/ResearchProgress';
-import { SourcesPanel } from '../sources/SourcesPanel';
-import { EvidenceExplorer } from '../verification/EvidenceExplorer';
-import { DEMO_CLAIMS } from '../../mocks/evidenceFixtures';
 import type { ResearchRun } from '../../store/researchStore';
 import type { ResearchResult } from '../../types/research';
 
@@ -51,33 +48,46 @@ export function RunView({ run, onRegenerate }: RunViewProps) {
   }
 
   return (
-    <article className="run">
-      <div className="query-heading">
-        <span className="query-label">
-          YOUR QUESTION · {run.mode.toUpperCase()}
-        </span>
-        <h2>{run.question}</h2>
+    <article>
+      <div>
+        <span className="text-xs font-semibold uppercase tracking-wide text-accent">Your question · {run.mode.toUpperCase()}</span>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink md:text-3xl">{run.question}</h2>
       </div>
       {run.running && <ResearchProgress events={run.events} />}
       {!run.running && run.events.length > 0 && (
-        <details className="activity-details" open={activityExpanded}>
-          <summary>Research activity</summary>
+        <details className="rounded-lg border border-border bg-surface">
+          <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-secondary">Research activity</summary>
           <ResearchProgress events={run.events} />
         </details>
       )}
       {run.error && (
-        <div role="alert" className="error-panel">
+        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
           <strong>Research interrupted</strong>
-          <p>{run.error}</p>
+          <p className="mt-1">{run.error}</p>
         </div>
       )}
-      {result && <ResultContent result={result} onCopyAnswer={handleCopyAnswer} copied={copied} onCopyWithSources={handleCopyWithSources} copiedWithSources={copiedWithSources} feedback={feedback} onFeedback={setFeedback} onRegenerate={onRegenerate} activityExpanded={activityExpanded} onToggleActivity={() => setActivityExpanded((v) => !v)} />}
+      {result && (
+        <ResultContent
+          result={result}
+          sourcePrefix={`run-${run.id}`}
+          onCopyAnswer={handleCopyAnswer}
+          copied={copied}
+          onCopyWithSources={handleCopyWithSources}
+          copiedWithSources={copiedWithSources}
+          feedback={feedback}
+          onFeedback={setFeedback}
+          onRegenerate={onRegenerate}
+          activityExpanded={activityExpanded}
+          onToggleActivity={() => setActivityExpanded((v) => !v)}
+        />
+      )}
     </article>
   );
 }
 
 function ResultContent({
   result,
+  sourcePrefix,
   onCopyAnswer,
   copied,
   onCopyWithSources,
@@ -89,6 +99,7 @@ function ResultContent({
   onToggleActivity,
 }: {
   result: ResearchResult;
+  sourcePrefix: string;
   onCopyAnswer: () => void;
   copied: boolean;
   onCopyWithSources: () => void;
@@ -99,14 +110,13 @@ function ResultContent({
   activityExpanded: boolean;
   onToggleActivity: () => void;
 }) {
-  const [evidenceOpen, setEvidenceOpen] = useState(true);
   return (
-    <div>
-      <div className="result-top">
+    <div className="mt-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <VerificationStatus verdict={result.verdict} question={result.verdict === 'CLARIFY' ? result.answer : undefined} />
-          {result.verdict === 'PASS' && <p className="result-description">The engine's own review passed. This is not an independent fact-check.</p>}
-          {result.verdict === 'PARTIAL' && <p className="result-description">Some claims or requested details could not be verified.</p>}
+          {result.verdict === 'PASS' && <p className="mt-1 text-xs text-secondary">The engine's own review passed. This is not an independent fact-check.</p>}
+          {result.verdict === 'PARTIAL' && <p className="mt-1 text-xs text-secondary">Some claims or requested details could not be verified.</p>}
         </div>
         <AnswerActions
           values={{ copied, copiedWithSources, feedback, activityExpanded }}
@@ -118,8 +128,10 @@ function ResultContent({
           onToggleActivity={onToggleActivity}
         />
       </div>
-      <AnswerRenderer answer={result.answer} sources={result.sources} />
-      <div className="metrics">
+      <div className="mt-5">
+        <AnswerRenderer answer={result.answer} sources={result.sources} sourcePrefix={sourcePrefix} />
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-secondary">
         <span>{formatDuration(result.elapsed)}</span>
         <span>{result.rounds} rounds</span>
         <span>{result.logical_llm_calls} LLM calls</span>
@@ -127,44 +139,30 @@ function ResultContent({
         {result.selected_mode && <span>{result.selected_mode} mode</span>}
       </div>
       {(result.issues.length > 0 || result.recovery_error || Object.keys(result.timings).length > 0) && (
-        <details className="diagnostics">
-          <summary>Research diagnostics</summary>
-          {result.issues.length > 0 && (
-            <ul>
-              {result.issues.map((issue, i) => (
-                <li key={i}>{issue}</li>
-              ))}
-            </ul>
-          )}
-          {result.recovery_error && <p>{result.recovery_error}</p>}
-          {Object.keys(result.timings).length > 0 && (
-            <dl>
-              {Object.entries(result.timings).map(([key, value]) => (
-                <div key={key}>
-                  <dt>{key}</dt>
-                  <dd>{value.toFixed(2)}s</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+        <details className="mt-4 rounded-lg border border-border bg-surface">
+          <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-secondary">Research diagnostics</summary>
+          <div className="px-3 pb-3 text-xs text-secondary">
+            {result.issues.length > 0 && (
+              <ul className="mb-2 list-inside list-disc">
+                {result.issues.map((issue, i) => (
+                  <li key={i}>{issue}</li>
+                ))}
+              </ul>
+            )}
+            {result.recovery_error && <p>{result.recovery_error}</p>}
+            {Object.keys(result.timings).length > 0 && (
+              <dl>
+                {Object.entries(result.timings).map(([key, value]) => (
+                  <div key={key} className="flex justify-between gap-4">
+                    <dt>{key}</dt>
+                    <dd>{value.toFixed(2)}s</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
         </details>
       )}
-      <div className="mt-6">
-        <button
-          type="button"
-          className="text-xs font-medium text-secondary hover:text-ink"
-          onClick={() => setEvidenceOpen((v) => !v)}
-          aria-expanded={evidenceOpen}
-        >
-          {evidenceOpen ? 'Hide evidence panel' : 'Show evidence panel'}
-        </button>
-        {evidenceOpen && (
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
-            {result.sources.length > 0 && <SourcesPanel sources={result.sources} />}
-            <EvidenceExplorer claims={DEMO_CLAIMS} />
-          </div>
-        )}
-      </div>
     </div>
   );
 }

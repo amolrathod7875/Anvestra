@@ -18,7 +18,7 @@
 :root {
   --bg: #ffffff;
   --bg-secondary: #f8fafc;
-  --surface: #f1f5f9;
+  --surface: #f8fafc;
   --elevated: #ffffff;
   --ink: #0f172a;
   --secondary: #64748b;
@@ -31,17 +31,17 @@
   --ok: #15803d;
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
   --shadow-md: 0 4px 16px rgb(15 23 42 / 0.08);
-  --radius: 10px;
+  --radius: 12px;
 }
 
 html.dark {
   --bg: #101c27;
-  --bg-secondary: #162531;
-  --surface: #1c2d39;
+  --bg-secondary: #14222e;
+  --surface: #0c1620;
   --elevated: #1c2d39;
   --ink: #f8fafc;
   --secondary: #94a3b8;
-  --border: #30414d;
+  --border: #293b48;
   --accent: #14b8a6;
   --accent-2: #5eead4;
   --accent-ink: #082f2b;
@@ -91,6 +91,9 @@ a {
 }
 
 /* Base typography for markdown-rendered answers */
+.composer-input {
+  font-size: 16px;
+}
 .markdown > *:first-child {
   margin-top: 0;
 }
@@ -98,7 +101,9 @@ a {
   margin-bottom: 0;
 }
 .markdown p {
-  margin: 0 0 0.9em;
+  margin: 0 0 1em;
+  font-size: 16px;
+  line-height: 1.75;
 }
 .markdown h1,
 .markdown h2,

@@ -1,8 +1,9 @@
 import { ExternalLink } from 'lucide-react';
 import type { SourceRecord } from '../../types/research';
 import { safeUrl } from '../../utils/safeUrl';
+import { sourceAnchorId } from '../../utils/sourceAnchor';
 
-export function SourceCard({ source }: { source: SourceRecord }) {
+export function SourceCard({ source, prefix, active }: { source: SourceRecord; prefix?: string; active?: boolean }) {
   const url = safeUrl(source.url);
   let hostname: string | null = null;
   if (url) {
@@ -13,7 +14,7 @@ export function SourceCard({ source }: { source: SourceRecord }) {
     }
   }
   return (
-    <article id={`source-${source.id}`} className="rounded-lg border border-border bg-surface p-3">
+    <article id={prefix ? sourceAnchorId(prefix, source.id) : `source-${source.id}`} className={`rounded-lg border p-3 ${active ? "border-accent ring-2 ring-accent/40" : "border-border bg-surface"}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-ink">{source.title || source.url}</p>

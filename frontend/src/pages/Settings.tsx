@@ -4,6 +4,7 @@ import { useResearchStore } from '../store/researchStore';
 import { INITIAL_CONVERSATIONS } from '../mocks/conversationFixtures';
 import { Button } from '../components/common/Button';
 import { MODES } from '../components/search/ModeSelector';
+import { MOCK_SCENARIOS, type MockScenarioId } from '../mocks/researchFixtures';
 import type { ThemeMode } from '../store/preferencesStore';
 
 export function Settings() {
@@ -55,6 +56,20 @@ export function Settings() {
           <input type="checkbox" checked={sidebarCollapsed} onChange={(e) => setSidebarCollapsed(e.target.checked)} />
           Collapse the sidebar on desktop.
         </label>
+      </section>
+      <section className="rounded-lg border border-border bg-surface p-4">
+        <h2 className="text-sm font-semibold text-ink">Demo scenario</h2>
+        <p className="mt-1 text-sm text-secondary">Force a mock scenario for development and testing.</p>
+        <select
+          className="mt-2 w-full rounded border border-border bg-elevated px-2 py-1.5 text-sm text-ink"
+          value={useResearchStore.getState().scenario}
+          onChange={(e) => useResearchStore.getState().setScenario(e.target.value as MockScenarioId)}
+          aria-label="Demo scenario"
+        >
+          {MOCK_SCENARIOS.map((s) => (
+            <option key={s.id} value={s.id}>{s.label}</option>
+          ))}
+        </select>
       </section>
       <section className="rounded-lg border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold text-ink">Session</h2>

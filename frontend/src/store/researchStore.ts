@@ -14,6 +14,7 @@ export interface ResearchRun {
   result?: ResearchResult;
   error?: string;
   cancelled: boolean;
+  conversationId: string;
   controller?: AbortController;
 }
 
@@ -21,7 +22,7 @@ interface ResearchState {
   runs: ResearchRun[];
   activeRunId: string | null;
   scenario: MockScenarioId;
-  startResearch: (input: { question: string; mode: ResearchMode }) => string;
+  startResearch: (input: { question: string; mode: ResearchMode; conversationId?: string }) => string;
   updateRun: (id: string, updater: (run: ResearchRun) => ResearchRun) => void;
   cancelRun: (id: string) => void;
   setActiveRun: (id: string | null) => void;
@@ -46,22 +47,27 @@ export const useResearchStore = create<ResearchState>()((set, get) => ({
     set({ scenario: id });
     setMockScenario(id);
   },
-  startResearch: ({ question, mode }) => {
+  startResearch: ({ question, mode, conversationId: targetConversationId }) => {
     const id = `run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const run: ResearchRun = { id, question, mode, events: [], running: true, cancelled: false };
+    const run: ResearchRun = { id, question, mode, events: [], running: true, cancelled: false, conversationId: '' };
     set((state) => ({ runs: [...state.runs, run], activeRunId: id }));
     const conversationStore = useConversationStore.getState();
-    if (!conversationStore.activeId) {
-      conversationStore.createConversation(truncateTitle(question));
+    let convId = targetConversationId ?? null;
+    if (!convId) {
+      if (!conversationStore.activeId) {
+        conversationStore.createConversation(truncateTitle(question));
+      }
+      convId = conversationStore.activeId ?? null;
     }
-    const targetId = useConversationStore.getState().activeId;
-    if (targetId) {
-      useConversationStore.getState().appendMessage(targetId, { role: 'user', content: question });
+    if (convId) {
+      useConversationStore.getState().appendMessage(convId, { role: 'user', content: question });
     }
+    const runWithConversation: ResearchRun = { ...run, conversationId: convId ?? '' };
+    set((state) => ({ runs: state.runs.map((r) => (r.id === id ? runWithConversation : r)) }));
     const service = createResearchService();
     const controller = new AbortController();
-    const runWithController: ResearchRun = { ...run, controller };
-    set((state) => ({ runs: state.runs.map((r) => (r.id === id ? runWithController : r)) }));
+    const withController: ResearchRun = { ...runWithConversation, controller };
+    set((state) => ({ runs: state.runs.map((r) => (r.id === id ? withController : r)) }));
     service
       .request({
         question,
@@ -79,9 +85,14 @@ export const useResearchStore = create<ResearchState>()((set, get) => ({
           }));
           if (event.kind === 'result') {
             const conversation = useConversationStore.getState();
-            const activeId = conversation.activeId;
-            if (activeId) {
-              conversation.appendMessage(activeId, { role: 'assistant', content: resultMessage(event.payload) });
+            if (runWithConversation.conversationId) {
+              conversation.appendMessage(runWithConversation.conversationId, { role: 'assistant', content: resultMessage(event.payload) });
+            }
+          }
+          if (event.kind === 'error') {
+            const conversation = useConversationStore.getState();
+            if (runWithConversation.conversationId) {
+              conversation.appendMessage(runWithConversation.conversationId, { role: 'assistant', content: event.payload.message });
             }
           }
         },

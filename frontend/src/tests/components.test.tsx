@@ -26,11 +26,12 @@ test('AnswerRenderer renders markdown, code block and citation mapping', () => {
     <AnswerRenderer
       answer={'Hello **world** [1]\n\n```js\nconst a = 1;\n```'}
       sources={sources}
+      sourcePrefix="run-1"
     />,
   );
   expect(screen.getByText('world').closest('strong')).not.toBeNull();
   expect(screen.getByRole('button', { name: 'Copy code block' })).toBeInTheDocument();
-  const citation = document.querySelector('a[href="#source-1"]');
+  const citation = document.querySelector('a[href="#source-run-1-1"]');
   expect(citation).not.toBeNull();
   expect(document.querySelector('script')).toBeNull();
 });

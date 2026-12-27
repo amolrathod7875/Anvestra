@@ -1,9 +1,13 @@
 import { useConversationStore } from '../../store/conversationStore';
 
-export function ConversationThread() {
+interface ConversationThreadProps {
+  conversationId?: string;
+}
+
+export function ConversationThread({ conversationId }: ConversationThreadProps) {
   const activeId = useConversationStore((s) => s.activeId);
   const conversations = useConversationStore((s) => s.conversations);
-  const conversation = conversations.find((c) => c.id === activeId);
+  const conversation = conversations.find((c) => c.id === (conversationId ?? activeId));
   if (!conversation || conversation.messages.length === 0) {
     return <p className="text-sm text-secondary">No messages yet.</p>;
   }

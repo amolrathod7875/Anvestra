@@ -1,26 +1,24 @@
-import { Search } from 'lucide-react';
+import { Atom, BookOpen, LineChart, Telescope } from 'lucide-react';
 
-const SUGGESTIONS: Array<{ question: string; category: string }> = [
-  { question: 'How does retrieval-augmented generation work?', category: 'Science & Technology' },
-  { question: 'Explain Reciprocal Rank Fusion.', category: 'Information retrieval' },
-  { question: 'Compare SQL and NoSQL databases.', category: 'Programming' },
-  { question: 'What are the applications of reinforcement learning?', category: 'Science & Technology' },
-  { question: 'How do transformer models work?', category: 'Machine learning' },
-  { question: 'Compare renewable energy technologies.', category: 'Energy' },
+const SUGGESTIONS: Array<{ category: string; title: string; description: string; icon: typeof Atom }> = [
+  { category: 'Science & Technology', title: 'How does retrieval-augmented generation work?', description: 'Explain RAG with cited sources.', icon: Atom },
+  { category: 'Current Affairs', title: 'Compare renewable energy technologies.', description: 'A balanced comparison.', icon: LineChart },
+  { category: 'Learn Something New', title: 'Explain Reciprocal Rank Fusion.', description: 'A compact technical explainer.', icon: BookOpen },
+  { category: 'Deep Research', title: 'Compare SQL and NoSQL databases.', description: 'A multi-round investigation.', icon: Telescope },
 ];
 
 export function SearchSuggestions({ onSelect }: { onSelect: (question: string) => void }) {
   return (
-    <div className="mt-6">
+    <div className="mt-10 w-full">
       <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-secondary">Suggested research questions</p>
-      <div className="flex flex-col gap-2">
-        {SUGGESTIONS.map((s) => (
-          <button key={s.question} type="button" className="flex items-start justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-left text-sm text-ink transition-colors hover:bg-bg-secondary" onClick={() => onSelect(s.question)}>
-            <span>
-              <span className="block font-medium">{s.question}</span>
-              <span className="block text-xs text-secondary">{s.category}</span>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {SUGGESTIONS.map(({ title, description, icon: Icon }) => (
+          <button key={title} type="button" className="flex h-[68px] items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-accent/50 hover:bg-bg-secondary" onClick={() => onSelect(title)}>
+            <Icon size={18} className="mt-0.5 shrink-0 text-accent" />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-ink">{title}</span>
+              <span className="mt-0.5 block text-xs text-secondary">{description}</span>
             </span>
-            <Search size={16} className="mt-0.5 shrink-0 text-secondary" />
           </button>
         ))}
       </div>

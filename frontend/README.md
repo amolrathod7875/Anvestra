@@ -37,6 +37,13 @@ Node 20.9+ is required.
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run test:e2e` | Playwright smoke tests (starts the dev server) |
 
+## Routes
+
+- `/` — homepage (logo, heading, composer, suggestions)
+- `/research/:conversationId` — conversation view with answer column and a
+  right-side Sources/Evidence panel
+- `/history`, `/settings`, `/about`
+
 ## Structure
 
 ```
@@ -77,9 +84,9 @@ Fonts: Inter (interface) and JetBrains Mono (code).
 
 ## Research modes
 
-`auto`, `quick`, `smart`, `deep` are selectable in the mode selector. The mock
-service detects scenarios from the question and can be forced via the
-"Demo scenario" selector in the sidebar.
+`auto`, `quick`, `smart`, `deep` are selectable through the mode dropdown inside
+the search composer. The mock service detects scenarios from the question and
+can be forced via the "Demo scenario" selector in Settings.
 
 ## Mock scenarios
 

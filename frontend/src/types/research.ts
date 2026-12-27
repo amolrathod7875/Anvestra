@@ -25,6 +25,8 @@ export interface ResearchResult {
   selected_mode: ResearchMode | null;
   issues: string[];
   recovery_error: string;
+  /** Frontend-only marker for mock demonstration results that have claim fixtures. */
+  demoScenario?: 'reviewed' | 'partial' | 'insufficient' | 'clarify' | 'quota' | 'network' | 'deep';
 }
 
 export interface SearchRequest {
