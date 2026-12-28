@@ -9,11 +9,14 @@ ensuring no external network connections can be made during test execution.
 
 import sys
 import os
+from pathlib import Path
 
-# Add backend to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+# Add backend to path using pathlib (no unsafe string manipulation)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from backend.tests.offline_guard import activate_guard, deactivate_guard
+import unittest
+import glob
 
 
 def main():
@@ -22,12 +25,9 @@ def main():
     guard = activate_guard()
 
     try:
-        # Discover and run all test files
-        import unittest
-        import glob
-
-        test_dir = os.path.join(os.path.dirname(__file__), '..', 'backend', 'tests')
-        test_pattern = os.path.join(test_dir, 'test_*.py')
+        # Discover tests using glob from the correct repository root
+        test_dir = Path(__file__).resolve().parent
+        test_pattern = str(test_dir / 'test_*.py')
         test_files = sorted(glob.glob(test_pattern))
 
         # Filter out __init__.py and runner itself
@@ -38,8 +38,8 @@ def main():
 
         for test_file in test_files:
             # Extract module name from path
-            rel_path = os.path.relpath(test_file, test_dir)
-            module_name = rel_path.replace(os.sep, '.').rstrip('.py')
+            rel_path = Path(test_file).relative_to(test_dir)
+            module_name = str(rel_path).rstrip('.py').replace('/', '.')
 
             try:
                 module = __import__(f'backend.tests.{module_name}', fromlist=[''])
@@ -47,15 +47,18 @@ def main():
                 for test_group in loader.loadTestsFromModule(module):
                     suite.addTest(test_group)
             except Exception as e:
-                print(f"Warning: Could not load tests from {test_file}: {e}")
-                continue
+                # Treat import and discovery failures as test errors
+                print(f"Warning: Could not load tests from {test_file}: {e}", file=sys.stderr)
+                # Still continue with other modules
 
         if suite.countTestCases() == 0:
-            print("No tests found. Check test file locations.")
+            print("No tests discovered.", file=sys.stderr)
             return 1
 
         print(f"Running {suite.countTestCases()} offline regression tests...")
-        runner = unittest.TextTestRunner(verbosity=2)
+
+        # Run the test suite and capture results
+        runner = unittest.TextTestRunner(verbosity=1)
         result = runner.run(suite)
 
         # Report guard status

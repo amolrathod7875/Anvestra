@@ -1,5 +1,7 @@
 """Crawl once; retain broad cleaned Markdown for global passage ranking."""
 from backend.engine.web_urls import is_search_wrapper, usable_page
+from backend.engine.freshness import source_metadata, temporal_window
+from backend.engine.source_quality import source_hint
 try:
     from crawl4ai import AsyncWebCrawler, CrawlerRunConfig
     from crawl4ai.async_dispatcher import MemoryAdaptiveDispatcher, RateLimiter

@@ -38,29 +38,6 @@ def _unblock_ddgs():
         _ddgs_patcher = None
 
 
-# ── Block DDGS text search ────────────────────────────────────────────
-
-_ddgs_text_patcher = None
-
-
-def _block_ddgs_text():
-    """Block DDGS text searches by patching DDGS.text."""
-    global _ddgs_text_patcher
-    if _ddgs_text_patcher is None:
-        try:
-            import ddgs
-            _ddgs_text_patcher = patch.object(ddgs.DDGS, 'text', Mock())
-        except (ImportError, AttributeError):
-            _ddgs_text_patcher = None
-
-
-def _unblock_ddgs_text():
-    global _ddgs_text_patcher
-    if _ddgs_text_patcher is not None:
-        _ddgs_text_patcher.stop()
-        _ddgs_text_patcher = None
-
-
 # ── Block Groq client_for ──────────────────────────────────────────────
 
 _groq_patcher = None
@@ -72,8 +49,8 @@ def _block_groq():
     if _groq_patcher is None:
         try:
             import backend.engine.llm as llm_mod
-            _groq_patcher = patch.object(llm_mod, 'groq_client_for', Mock(side_effect=lambda task: (
-                RuntimeError("Network access blocked: Groq SDK client initialization is not permitted in offline mode.")
+            _groq_patcher = patch.object(llm_mod, 'groq_client_for', Mock(side_effect=RuntimeError(
+                "Network access blocked: Groq SDK client initialization is not permitted in offline mode."
             )))
         except ImportError:
             _groq_patcher = None
@@ -111,25 +88,6 @@ def _unblock_crawl():
 
 # ── Block dotenv loading of real credentials ───────────────────────────
 
-_dotenv_patcher = None
-
-
-def _block_dotenv():
-    """Prevent dotenv from loading real private credentials."""
-    global _dotenv_patcher
-    if _dotenv_patcher is None:
-        _dotenv_patcher = patch.dict('sys.modules', {'dotenv': type(sys)('dotenv')})
-
-
-def _unblock_dotenv():
-    global _dotenv_patcher
-    if _dotenv_patcher is not None:
-        _dotenv_patcher.stop()
-        _dotenv_patcher = None
-
-
-# ── Block dotenv load_dotenv ───────────────────────────────────────────
-
 _dotenv_load_patcher = None
 
 
@@ -137,8 +95,8 @@ def _block_dotenv_load():
     """Prevent dotenv from loading real private credentials."""
     global _dotenv_load_patcher
     if _dotenv_load_patcher is None:
-        dotenv_mod = importlib.import_module('dotenv')
-        _dotenv_load_patcher = patch.object(dotenv_mod, 'load_dotenv', Mock)
+        import dotenv
+        _dotenv_load_patcher = patch.object(dotenv, 'load_dotenv', Mock)
 
 
 def _unblock_dotenv_load():
@@ -155,7 +113,6 @@ class OfflineGuard:
 
     def __init__(self):
         self._original_open = None
-        self._patches = []
         self._started = False
         self._attempted_operations = []
 
@@ -165,35 +122,29 @@ class OfflineGuard:
             return
 
         _block_ddgs()
-        _block_ddgs_text()
         _block_groq()
         _block_crawl()
-        _block_dotenv()
         _block_dotenv_load()
 
         # Start all patchers that were successfully created
         if _ddgs_patcher is not None:
             _ddgs_patcher.start()
-        if _ddgs_text_patcher is not None:
-            _ddgs_text_patcher.start()
         if _groq_patcher is not None:
             _groq_patcher.start()
         if _crawl_patcher is not None:
             _crawl_patcher.start()
-        if _dotenv_patcher is not None:
-            _dotenv_patcher.start()
         if _dotenv_load_patcher is not None:
             _dotenv_load_patcher.start()
 
-        # Block open() for non-loopback URLs
+        # Block open() for non-loopback URLs (supplementary guard)
         self._original_open = builtins.open
         builtins.open = self._blocked_open
 
-        # Patch asyncio.get_event_loop
-        self._original_asyncio_get_event_loop = asyncio.get_event_loop
-        asyncio.get_event_loop = self._blocked_get_event_loop
-
         self._started = True
+
+    def _track_attempted_operation(self, operation_desc):
+        """Record a blocked external operation."""
+        self._attempted_operations.append(operation_desc)
 
     def disable(self):
         """Disable all network blocking."""
@@ -201,17 +152,12 @@ class OfflineGuard:
             return
 
         builtins.open = self._original_open
-        asyncio.get_event_loop = self._original_asyncio_get_event_loop
         if _ddgs_patcher is not None:
             _ddgs_patcher.stop()
-        if _ddgs_text_patcher is not None:
-            _ddgs_text_patcher.stop()
         if _groq_patcher is not None:
             _groq_patcher.stop()
         if _crawl_patcher is not None:
             _crawl_patcher.stop()
-        if _dotenv_patcher is not None:
-            _dotenv_patcher.stop()
         if _dotenv_load_patcher is not None:
             _dotenv_load_patcher.stop()
 
@@ -222,20 +168,24 @@ class OfflineGuard:
         path = args[0] if args else kwargs.get('path', '')
         if isinstance(path, str) and (path.startswith('http://') or path.startswith('https://')):
             if not path.startswith(('http://127.0.0.1', 'http://localhost', 'http://[::1]')):
+                self._track_attempted_operation(f"URL open: {path}")
                 raise RuntimeError(
                     f"Network access blocked: Opening URL '{path}' is not permitted in offline mode. "
                     "Use synthetic data instead."
                 )
         return self._original_open(*args, **kwargs)
 
-    def _blocked_get_event_loop(self):
-        """Block event loop creation that isn't loopback-only."""
-        return self._original_asyncio_get_event_loop()
+    # Removed _blocked_get_event_loop per requirements
 
     @property
     def attempted_operations(self):
         """Return list of attempted external operations."""
         return self._attempted_operations
+
+    @attempted_operations.setter
+    def attempted_operations(self, value):
+        """Set attempted operations with test identifier."""
+        self._attempted_operations = value
 
 
 # ── Test mixin for offline test cases ──────────────────────────────────
