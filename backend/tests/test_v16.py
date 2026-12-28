@@ -14,12 +14,14 @@ REVIEW={'units':[{'id':1,'ok':True,'quotes':[{'id':'1:1','quote':'Database const
 
 class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        modules={'llm':types.SimpleNamespace(client=None,groq_client_for=lambda task:None,MODEL='openai/gpt-oss-120b',completed_text=lambda x:x),
-                 'search':types.SimpleNamespace(multi_query_search=AsyncMock()),
-                 'crawl':types.SimpleNamespace(crawl_web=AsyncMock()),
-                 'citations':types.SimpleNamespace(extract_citations=lambda x:[])}
-        self.stack=patch.dict(sys.modules,modules); self.stack.start(); self.addCleanup(self.stack.stop)
-        for name in ('adaptive','adaptive_evidence','claims'): sys.modules.pop(name,None)
+        import backend.engine.llm as llm_mod
+        import backend.engine.search as search_mod
+        import backend.engine.crawl as crawl_mod
+        self.enterContext(patch.object(llm_mod, 'groq_client_for', lambda task: None))
+        self.enterContext(patch.object(llm_mod, 'MODEL', 'openai/gpt-oss-120b'))
+        self.enterContext(patch.object(llm_mod, 'completed_text', lambda x: x))
+        self.enterContext(patch.object(search_mod, 'multi_query_search', AsyncMock()))
+        self.enterContext(patch.object(crawl_mod, 'crawl_web', AsyncMock()))
         self.a=importlib.import_module('backend.engine.adaptive'); self.e=importlib.import_module('backend.engine.adaptive_evidence')
         self.env=patch.dict(os.environ,{'WEB_V16_RERANK':'adaptive','WEB_RERANKER':'bge','WEB_V16_EVIDENCE_TOKENS':'1400'}); self.env.start(); self.addCleanup(self.env.stop)
         os.environ.pop('WEB_MAX_LOGICAL_LLM_CALLS',None)
@@ -937,12 +939,12 @@ class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.api('mock-verifier-only').await_count,2)
         self.assertEqual(self.api('mock-verifier-only').call_args.kwargs['model'],self.llm.MODEL)
     async def test_cohere_planning_does_not_use_groq(self):
-        with patch('llm_gateway.cohere_request',return_value=(PLAN,100,20)):
+        with patch('backend.engine.llm_gateway.cohere_request',return_value=(PLAN,100,20)):
             self.assertEqual(await self.a.ask(self.a.PLAN,{},650),PLAN)
         self.api('mock-primary-only').assert_not_awaited()
         self.assertNotIn('mock-verifier-only',self.clients)
     async def test_groq_planner_fallback_uses_primary_only(self):
-        with patch('llm_gateway.cohere_request',side_effect=self.a.ProviderError('unavailable',retryable=True)):
+        with patch('backend.engine.llm_gateway.cohere_request',side_effect=self.a.ProviderError('unavailable',retryable=True)):
             await self.a.ask(self.a.PLAN,{},650)
         self.api('mock-primary-only').assert_awaited_once()
         self.assertNotIn('mock-verifier-only',self.clients)

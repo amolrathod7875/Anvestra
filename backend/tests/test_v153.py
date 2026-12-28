@@ -23,7 +23,7 @@ class DailyQuotaTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_daily_exhaustion_blocks_further_calls(self):
         api = AsyncMock(side_effect=DailyLimit())
-        with patch('token_budget.input_estimate',return_value=500), patch('token_budget.time.monotonic',return_value=100), patch('token_budget.asyncio.sleep',AsyncMock()) as sleep:
+        with patch('backend.engine.token_budget.input_estimate',return_value=500), patch('backend.engine.token_budget.time.monotonic',return_value=100), patch('backend.engine.token_budget.asyncio.sleep',AsyncMock()) as sleep:
             for _ in range(3):
                 with self.assertRaises(tb.DailyQuotaError):
                     await tb.budgeted_create(api,**self.kw)
@@ -33,9 +33,9 @@ class DailyQuotaTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_after_provider_reset_probe_allowed(self):
         api=AsyncMock(side_effect=[DailyLimit(),'ok'])
-        with patch('token_budget.input_estimate',return_value=500),patch('token_budget.time.monotonic',return_value=100):
+        with patch('backend.engine.token_budget.input_estimate',return_value=500),patch('backend.engine.token_budget.time.monotonic',return_value=100):
             with self.assertRaises(tb.DailyQuotaError): await tb.budgeted_create(api,**self.kw)
-        with patch('token_budget.input_estimate',return_value=500),patch('token_budget.time.monotonic',return_value=965):
+        with patch('backend.engine.token_budget.input_estimate',return_value=500),patch('backend.engine.token_budget.time.monotonic',return_value=965):
             self.assertEqual(await tb.budgeted_create(api,**self.kw),'ok')
 
     def test_daily_vs_minute_limit(self):

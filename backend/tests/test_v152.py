@@ -14,7 +14,7 @@ class RequestBudgetTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.env=patch.dict(os.environ,{'WEB_REQUEST_TOKEN_BUDGET':'7000','WEB_MAX_COMPLETION_TOKENS':'2400','WEB_RATE_LIMIT_RETRIES':'2','WEB_TOKEN_DEBUG':'0'})
         self.env.start(); self.addCleanup(self.env.stop)
-        self.est=patch('token_budget.input_estimate',return_value=5600)
+        self.est=patch('backend.engine.token_budget.input_estimate',return_value=5600)
         self.est.start();self.addCleanup(self.est.stop)
         self.api=AsyncMock(return_value='ok')
         self.kw={'model':'openai/gpt-oss-120b','messages':[{'role':'user','content':'query'}],'max_completion_tokens':4096}
@@ -25,7 +25,7 @@ class RequestBudgetTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.api.call_args.kwargs['messages'],self.kw['messages'])
 
     async def test_oversized_prompt_fails_before_request(self):
-        with patch('token_budget.input_estimate',return_value=6800):
+        with patch('backend.engine.token_budget.input_estimate',return_value=6800):
             with self.assertRaises(tb.TokenBudgetError): await tb.budgeted_create(self.api,**self.kw)
         self.api.assert_not_awaited()
 
@@ -34,7 +34,7 @@ class RequestBudgetTests(unittest.IsolatedAsyncioTestCase):
             status_code=429
             response=SimpleNamespace(headers={'retry-after':'0.5'})
         self.api.side_effect=[RateLimit(),'ok']
-        with patch('token_budget.asyncio.sleep',AsyncMock()) as sleep:
+        with patch('backend.engine.token_budget.asyncio.sleep',AsyncMock()) as sleep:
             self.assertEqual(await tb.budgeted_create(self.api,**self.kw),'ok')
             sleep.assert_awaited_once_with(.6)
         self.assertEqual(self.api.await_count,2)
@@ -46,7 +46,7 @@ class RequestBudgetTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.api.await_count,1)
 
     async def test_large_audit_output_capped(self):
-        with patch('token_budget.input_estimate',return_value=1000):
+        with patch('backend.engine.token_budget.input_estimate',return_value=1000):
             await tb.budgeted_create(self.api,**{**self.kw,'max_completion_tokens':8192})
         self.assertEqual(self.api.call_args.kwargs['max_completion_tokens'],2400)
 
@@ -57,7 +57,7 @@ class RequestBudgetTests(unittest.IsolatedAsyncioTestCase):
 
 class EvidenceBudgetTests(unittest.TestCase):
     def setUp(self):
-        self.counter=patch('token_budget.count',side_effect=lambda t:len(t))
+        self.counter=patch('backend.engine.token_budget.count',side_effect=lambda t:len(t))
         self.counter.start();self.addCleanup(self.counter.stop)
         self.a=source(1,['First exact evidence.','Long evidence '*300])
         self.b=source(2,['Second exact evidence.'])

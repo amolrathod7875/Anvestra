@@ -93,17 +93,17 @@ class CoverageTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(new['content'],'Another passage.')
 
     async def test_no_evidence_no_model_call(self):
-        with patch('research_coverage._request',AsyncMock()) as mock:
+        with patch('backend.engine.research_coverage._request',AsyncMock()) as mock:
             report=await audit_coverage('question',self.objectives,'',[])
         mock.assert_not_awaited();self.assertFalse(report['meaningful'])
 
     async def test_invalid_model_output_fails_closed(self):
-        with patch('research_coverage._request',AsyncMock(return_value={'objectives':[]})):
+        with patch('backend.engine.research_coverage._request',AsyncMock(return_value={'objectives':[]})):
             report=await audit_coverage('question',self.objectives,self.answer,[self.a,self.b,self.c])
         self.assertFalse(report['valid']);self.assertFalse(report['complete'])
 
     async def test_plan_fallback(self):
-        with patch('research_coverage._request',AsyncMock(side_effect=RuntimeError('offline'))):
+        with patch('backend.engine.research_coverage._request',AsyncMock(side_effect=RuntimeError('offline'))):
             plan=await plan_objectives('Original',[{'objective':'Original user request','query':'Original'},
                                                   {'objective':'Price','query':'price'}])
         self.assertEqual([o['objective'] for o in plan],['Original','Price'])
