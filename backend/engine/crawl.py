@@ -1,10 +1,17 @@
 """Crawl once; retain broad cleaned Markdown for global passage ranking."""
-from crawl4ai import AsyncWebCrawler, CrawlerRunConfig
-from backend.engine.freshness import source_metadata, temporal_window
-from backend.engine.source_quality import source_hint
 from backend.engine.web_urls import is_search_wrapper, usable_page
-from crawl4ai.async_dispatcher import MemoryAdaptiveDispatcher, RateLimiter
-from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
+try:
+    from crawl4ai import AsyncWebCrawler, CrawlerRunConfig
+    from crawl4ai.async_dispatcher import MemoryAdaptiveDispatcher, RateLimiter
+    from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
+    CRAWL4AI_AVAILABLE = True
+except ModuleNotFoundError:
+    AsyncWebCrawler = None  # type: ignore
+    CrawlerRunConfig = None  # type: ignore
+    MemoryAdaptiveDispatcher = None  # type: ignore
+    RateLimiter = None  # type: ignore
+    DefaultMarkdownGenerator = None  # type: ignore
+    CRAWL4AI_AVAILABLE = False
 
 
 def extract_content(markdown):
@@ -22,6 +29,9 @@ def extract_content(markdown):
 async def crawl_web(query, search_results):
     urls = list(dict.fromkeys(item['url'] for item in search_results if not is_search_wrapper(item['url'])))
     if not urls:
+        return []
+    if not CRAWL4AI_AVAILABLE:
+        # Crawl4ai not available; return empty list in offline mode
         return []
     url_map = {item['url']:item for item in search_results}
     cache = {}
