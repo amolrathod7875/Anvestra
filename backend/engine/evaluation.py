@@ -12,8 +12,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-DATASET = ROOT / 'benchmark_questions.json'
+ROOT = Path(__file__).resolve().parents[2]
+DATASET = ROOT / 'evaluation' / 'benchmarks' / 'benchmark_questions.json'
 SCORE_FIELDS = ['intent', 'correctness', 'completeness', 'freshness']
 COUNT_PAIRS = [('supported_claims', 'factual_claims'), ('correct_citations', 'citation_instances'),
                ('cited_claims', 'factual_claims'), ('relevant_sources', 'reviewed_sources')]

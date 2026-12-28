@@ -16,8 +16,8 @@ from pathlib import Path
 
 import backend.engine.evaluation as ev
 
-ROOT = Path(__file__).resolve().parent
-HOLDOUT = ROOT / 'benchmark_holdout.json'
+ROOT = Path(__file__).resolve().parents[2]
+HOLDOUT = ROOT / 'evaluation' / 'benchmarks' / 'benchmark_holdout.json'
 
 
 def write_json(path, data):

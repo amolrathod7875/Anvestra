@@ -1,6 +1,6 @@
 """Compatibility alias; use python main.py for all future updates."""
 import asyncio
-import backend.app.main as main
+from backend.app.main import main
 
 if __name__ == '__main__':
     try: asyncio.run(main())
